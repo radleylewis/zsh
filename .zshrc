@@ -75,8 +75,23 @@ eval "$(zoxide init zsh)"
 # Fuzzy finder
 # =========================================================
 
-# fzf 0.48.0+ supports built-in shell integration
-eval "$(fzf --zsh)"
+if (( $+commands[fzf] )); then
+  # fzf 0.48.0+ ships its own zsh integration
+  if fzf_init="$(fzf --zsh 2>/dev/null)"; then
+    eval "$fzf_init"
+  else
+    # older fzf (e.g. Debian 12, Ubuntu 24.04): source the packaged scripts
+    for fzf_dir in /opt/homebrew/opt/fzf/shell /usr/local/opt/fzf/shell \
+                   /usr/share/fzf /usr/share/doc/fzf/examples "$HOME/.fzf/shell"; do
+      if [[ -f $fzf_dir/key-bindings.zsh ]]; then
+        source "$fzf_dir/key-bindings.zsh"
+        [[ -f $fzf_dir/completion.zsh ]] && source "$fzf_dir/completion.zsh"
+        break
+      fi
+    done
+  fi
+  unset fzf_init fzf_dir
+fi
 
 # =========================================================
 # Modular Config Files
