@@ -81,8 +81,8 @@ if (( $+commands[fzf] )); then
     eval "$fzf_init"
   else
     # older fzf (e.g. Debian 12, Ubuntu 24.04): source the packaged scripts
-    for fzf_dir in /opt/homebrew/opt/fzf/shell /usr/local/opt/fzf/shell \
-                   /usr/share/fzf /usr/share/doc/fzf/examples "$HOME/.fzf/shell"; do
+    for fzf_dir in /opt/homebrew/opt/fzf/shell /usr/local/opt/fzf/shell /usr/share/fzf \
+                   /usr/share/doc/fzf/examples /usr/share/fzf/shell "$HOME/.fzf/shell"; do
       if [[ -f $fzf_dir/key-bindings.zsh ]]; then
         source "$fzf_dir/key-bindings.zsh"
         [[ -f $fzf_dir/completion.zsh ]] && source "$fzf_dir/completion.zsh"
@@ -91,14 +91,14 @@ if (( $+commands[fzf] )); then
     done
   fi
   unset fzf_init fzf_dir
+
+  # fzf configuration
+  source "$ZDOTDIR/fzf.zsh"
 fi
 
 # =========================================================
 # Modular Config Files
 # =========================================================
-
-# fzf configuration
-source "$ZDOTDIR/fzf.zsh"
 
 # Aliases
 source "$ZDOTDIR/aliases.zsh"

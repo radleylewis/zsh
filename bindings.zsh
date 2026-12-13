@@ -22,7 +22,9 @@ zvm_after_init() {
   bindkey '^[[1;5D' backward-word
 
   # Ctrl+F -> fzf file picker (no hidden files)
-  bindkey '^F' _fzf_file_no_hidden
+  if zle -l | grep -q _fzf_file_no_hidden; then
+    bindkey '^F' _fzf_file_no_hidden
+  fi
 
   # Ctrl+\ -> toggle autosuggestions (useful for screen recordings)
   bindkey '^\' autosuggest-toggle
