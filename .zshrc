@@ -75,42 +75,30 @@ eval "$(zoxide init zsh)"
 # Fuzzy finder
 # =========================================================
 
-# macOS / Homebrew (Apple Silicon)
-if [[ -f /opt/homebrew/opt/fzf/shell/key-bindings.zsh ]]; then
-  source /opt/homebrew/opt/fzf/shell/key-bindings.zsh
-  source /opt/homebrew/opt/fzf/shell/completion.zsh
-fi
+if (( $+commands[fzf] )); then
+  # fzf 0.48.0+ ships its own zsh integration
+  if fzf_init="$(fzf --zsh 2>/dev/null)"; then
+    eval "$fzf_init"
+  else
+    # older fzf (e.g. Debian 12, Ubuntu 24.04): source the packaged scripts
+    for fzf_dir in /opt/homebrew/opt/fzf/shell /usr/local/opt/fzf/shell /usr/share/fzf \
+                   /usr/share/doc/fzf/examples /usr/share/fzf/shell "$HOME/.fzf/shell"; do
+      if [[ -f $fzf_dir/key-bindings.zsh ]]; then
+        source "$fzf_dir/key-bindings.zsh"
+        [[ -f $fzf_dir/completion.zsh ]] && source "$fzf_dir/completion.zsh"
+        break
+      fi
+    done
+  fi
+  unset fzf_init fzf_dir
 
-# macOS / Homebrew (Intel)
-if [[ -f /usr/local/opt/fzf/shell/key-bindings.zsh ]]; then
-  source /usr/local/opt/fzf/shell/key-bindings.zsh
-  source /usr/local/opt/fzf/shell/completion.zsh
-fi
-
-# Arch
-if [[ -f /usr/share/fzf/key-bindings.zsh ]]; then
-  source /usr/share/fzf/key-bindings.zsh
-  source /usr/share/fzf/completion.zsh
-fi
-
-# Ubuntu
-if [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
-  source /usr/share/doc/fzf/examples/key-bindings.zsh
-  source /usr/share/doc/fzf/examples/completion.zsh
-fi
-
-# Local Git-cloned fzf
-if [[ -f "$HOME/.fzf/shell/key-bindings.zsh" ]]; then
-  source "$HOME/.fzf/shell/key-bindings.zsh"
-  source "$HOME/.fzf/shell/completion.zsh"
+  # fzf configuration
+  source "$ZDOTDIR/fzf.zsh"
 fi
 
 # =========================================================
 # Modular Config Files
 # =========================================================
-
-# fzf configuration
-source "$ZDOTDIR/fzf.zsh"
 
 # Aliases
 source "$ZDOTDIR/aliases.zsh"
